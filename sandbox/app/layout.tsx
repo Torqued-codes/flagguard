@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Flagsmith Safe Release // Zero-Redeploy Release Control',
+  title: 'FlagGuard — Zero-Redeploy Release Control',
   description:
     'Deterministic flag rollouts and instant kill-switches with 97% lower LLM context overhead.',
 }

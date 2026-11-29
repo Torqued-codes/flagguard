@@ -178,10 +178,10 @@ export default function HomePage() {
         <section className="mb-10 grid grid-cols-1 items-end gap-6 border-b border-dazzling-blue/30 pb-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-dazzling-blue">
-              FLAGSMITH CLI // AGENT SKILL v1.0
+              FLAGGUARD // FLAGSMITH CLI AGENT SKILL
             </div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.04em] text-white sm:text-5xl">
-              Zero-Redeploy Release Control
+              FlagGuard: Zero-Redeploy Release Control
             </h1>
             <p className="mt-3 max-w-2xl text-sm text-white/65 sm:text-base">
               Deterministic flag rollouts and instant kill-switches with 97% lower LLM context overhead.
