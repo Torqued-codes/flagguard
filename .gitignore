@@ -1,0 +1,27 @@
+# Node
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+sandbox/.next/
+sandbox/out/
+sandbox/.env.local
+sandbox/.env.development.local
+sandbox/.env.test.local
+sandbox/.env.production.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Token audit output
+token-audit-*.log
+token-audit-*.json
