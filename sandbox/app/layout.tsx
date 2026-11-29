@@ -1,11 +1,29 @@
 import type { Metadata } from 'next'
+import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-display',
+})
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-mono',
+})
+
 export const metadata: Metadata = {
-  title: 'Flagsmith Safe Release — WeMakeDevs Hackathon Demo',
+  title: 'Flagsmith Safe Release // Zero-Redeploy Release Control',
   description:
-    'Live demo of the flagsmith-safe-release Agent Skill: Safe Feature Rollout ' +
-    '& Incident Kill-Switch with zero redeploy.',
+    'Deterministic flag rollouts and instant kill-switches with 97% lower LLM context overhead.',
 }
 
 export default function RootLayout({
@@ -14,14 +32,13 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-black-beauty font-sans antialiased">{children}</body>
+    <html
+      lang="en"
+      className={`dark ${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-black-beauty font-sans antialiased selection:bg-dazzling-blue selection:text-white">
+        {children}
+      </body>
     </html>
   )
 }

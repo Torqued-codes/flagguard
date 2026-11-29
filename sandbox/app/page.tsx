@@ -1,8 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-// ── Types ────────────────────────────────────────────────────────────────────
 interface FlagState {
   smart_checkout_v2: boolean
   legacy_promo_banner: boolean
@@ -10,35 +9,15 @@ interface FlagState {
 
 type ConnectionStatus = 'connecting' | 'live' | 'offline'
 
-interface TokenRow {
-  label: string
-  command: string
-  tokens: number
-  highlight: 'raw' | 'filtered'
-}
-
-// ── Constants ────────────────────────────────────────────────────────────────
 const MOCK_FLAGS: FlagState = {
   smart_checkout_v2: false,
   legacy_promo_banner: true,
 }
 
-const TOKEN_DATA: TokenRow[] = [
-  {
-    label: 'Raw JSON (naive)',
-    command: 'flagsmith flag list --json',
-    tokens: 1842,
-    highlight: 'raw',
-  },
-  {
-    label: 'Skill-filtered (safe release)',
-    command: "flagsmith flag list --json --jq '.[] | {name, enabled}'",
-    tokens: 44,
-    highlight: 'filtered',
-  },
-]
+const RAW_TOKENS = 1842
+const FILTERED_TOKENS = 45
+const SAVED_PCT = '97.5%'
 
-// ── Flagsmith SDK loader (client-side, offline-safe) ─────────────────────────
 async function loadFlagsmithFlags(): Promise<{ flags: FlagState; live: boolean }> {
   const envKey = process.env.NEXT_PUBLIC_FLAGSMITH_ENV_KEY
 
@@ -47,7 +26,6 @@ async function loadFlagsmithFlags(): Promise<{ flags: FlagState; live: boolean }
   }
 
   try {
-    // Dynamic import to keep bundle lean (SDK is only loaded if key present)
     const flagsmithModule = await import('flagsmith/isomorphic')
     const flagsmith = flagsmithModule.default
 
@@ -68,489 +46,38 @@ async function loadFlagsmithFlags(): Promise<{ flags: FlagState; live: boolean }
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// Sub-components
-// ════════════════════════════════════════════════════════════════════════════
-
-// ── Live Status Header ───────────────────────────────────────────────────────
-function StatusHeader({
-  status,
-  flags,
-  onRefresh,
-  refreshing,
-}: {
-  status: ConnectionStatus
-  flags: FlagState
-  onRefresh: () => void
-  refreshing: boolean
-}) {
-  const statusConfig = {
-    connecting: { dot: 'bg-yellow-400 animate-pulse', text: 'Connecting…', color: 'text-yellow-400' },
-    live:        { dot: 'bg-emerald-400 animate-pulse', text: 'SDK Live',   color: 'text-emerald-400' },
-    offline:     { dot: 'bg-tangerine animate-pulse',  text: 'Offline / Demo Mode', color: 'text-tangerine' },
-  }[status]
-
+function CornerTicks({ alert = false }: { alert?: boolean }) {
+  const color = alert ? 'text-tangerine' : 'text-dazzling-blue/80'
   return (
-    <header className="card mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <span className={`block w-3 h-3 rounded-full ${statusConfig.dot}`} />
-            {status === 'live' && (
-              <span className="absolute inset-0 w-3 h-3 rounded-full bg-emerald-400 animate-ping opacity-40" />
-            )}
-          </div>
-          <span className={`font-mono text-sm font-semibold ${statusConfig.color}`}>
-            {statusConfig.text}
-          </span>
-          {status === 'offline' && (
-            <span className="badge-orange">DEMO MODE</span>
-          )}
-          {status === 'live' && (
-            <span className="badge-green">LIVE SDK</span>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2 ml-6">
-          <span className={`badge-${flags.smart_checkout_v2 ? 'blue' : 'muted'}`}>
-            smart_checkout_v2: {flags.smart_checkout_v2 ? '✅ enabled' : '⬜ disabled'}
-          </span>
-          <span className={`badge-${flags.legacy_promo_banner ? 'orange' : 'muted'}`}>
-            legacy_promo_banner: {flags.legacy_promo_banner ? '🔴 enabled' : '⬜ disabled'}
-          </span>
-        </div>
-      </div>
-      <button
-        onClick={onRefresh}
-        disabled={refreshing}
-        className="btn-ghost self-start sm:self-auto text-xs"
+    <>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-[7px] -left-[4px] font-mono text-[11px] leading-none select-none ${color}`}
       >
-        {refreshing ? (
-          <>
-            <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-            </svg>
-            Refreshing…
-          </>
-        ) : (
-          <>
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            Refresh Flags
-          </>
-        )}
-      </button>
-    </header>
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-[7px] -right-[4px] font-mono text-[11px] leading-none select-none ${color}`}
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -bottom-[6px] -left-[4px] font-mono text-[11px] leading-none select-none ${color}`}
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -bottom-[6px] -right-[4px] font-mono text-[11px] leading-none select-none ${color}`}
+      >
+        +
+      </span>
+    </>
   )
 }
 
-// ── Feature 1: smart_checkout_v2 ─────────────────────────────────────────────
-function CheckoutFeatureCard({ enabled }: { enabled: boolean }) {
-  return (
-    <div className={`card transition-all duration-500 ${enabled ? 'shadow-glow-blue border-dazzling-blue/40' : ''}`}>
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-xs text-gray-500">FLAG KEY</span>
-            <code className="font-mono text-xs text-dazzling-blue">smart_checkout_v2</code>
-          </div>
-          <h2 className="text-lg font-bold uppercase tracking-wide text-white">
-            Checkout Feature
-          </h2>
-        </div>
-        <span className={enabled ? 'badge-blue' : 'badge-muted'}>
-          {enabled ? '● ENABLED' : '○ DISABLED'}
-        </span>
-      </div>
-
-      <div className={`rounded-xl border p-5 transition-all duration-500 ${
-        enabled
-          ? 'border-dazzling-blue/40 bg-dazzling-blue/10'
-          : 'border-border-subtle bg-black-beauty'
-      }`}>
-        {enabled ? (
-          <div className="animate-slide-in">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-dazzling-blue text-xl">⚡</span>
-              <span className="text-dazzling-blue font-bold uppercase tracking-wider text-sm">
-                Smart AI One-Click Checkout (v2)
-              </span>
-            </div>
-            <p className="text-gray-300 text-sm mb-4 leading-relaxed">
-              AI-powered checkout with smart product recommendations, one-tap payment,
-              and real-time fraud detection. Served to <strong className="text-white">100% of users</strong>.
-            </p>
-            <div className="grid grid-cols-3 gap-3 text-center">
-              {[
-                { label: 'Conversion', value: '+34%', color: 'text-emerald-400' },
-                { label: 'Drop-off',   value: '-52%', color: 'text-emerald-400' },
-                { label: 'Latency',    value: '12ms',  color: 'text-dazzling-blue' },
-              ].map(({ label, value, color }) => (
-                <div key={label} className="bg-black-beauty/60 rounded-lg p-3 border border-dazzling-blue/20">
-                  <div className={`font-bold text-lg font-mono ${color}`}>{value}</div>
-                  <div className="text-xs text-gray-500 mt-0.5">{label}</div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 p-3 rounded-lg bg-dazzling-blue/5 border border-dazzling-blue/20">
-              <div className="font-mono text-xs text-gray-500 mb-1">ROLLBACK (zero redeploy)</div>
-              <code className="font-mono text-xs text-dazzling-blue">
-                flagsmith flag disable smart_checkout_v2
-              </code>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-gray-500 text-xl">🛒</span>
-              <span className="text-gray-400 font-semibold uppercase tracking-wider text-sm">
-                Standard Checkout (v1)
-              </span>
-            </div>
-            <p className="text-gray-500 text-sm leading-relaxed">
-              Classic multi-step checkout flow. Stable, battle-tested.
-            </p>
-            <div className="mt-4 p-3 rounded-lg bg-black-beauty/60 border border-border-subtle">
-              <div className="font-mono text-xs text-gray-600 mb-1">AGENT SKILL COMMAND</div>
-              <code className="font-mono text-xs text-gray-400">
-                flagsmith flag enable smart_checkout_v2
-              </code>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 code-block">
-        <span className="text-gray-600"># Agent Skill Step A-5 (after Safety Gate)</span>
-        {'\n'}
-        <span className="text-dazzling-blue">$</span>
-        <span className="text-gray-200"> flagsmith flag get smart_checkout_v2 </span>
-        <span className="text-tangerine">--json --jq</span>
-        <span className="text-emerald-400"> {`'`}{`{name, enabled}`}{`'`}</span>
-        {'\n'}
-        <span className="text-gray-500">→ </span>
-        <span className="text-emerald-400">
-          {`{"name":"smart_checkout_v2","enabled":${enabled}}`}
-        </span>
-        <span className="text-dazzling-blue cursor" />
-      </div>
-    </div>
-  )
-}
-
-// ── Feature 2: legacy_promo_banner + Error Simulator ─────────────────────────
-function PromoBannerCard({
-  enabled,
-  onSimulateError,
-  errorState,
-  onDismissError,
-}: {
-  enabled: boolean
-  onSimulateError: () => void
-  errorState: boolean
-  onDismissError: () => void
-}) {
-  return (
-    <div className={`card transition-all duration-500 ${
-      errorState ? 'shadow-glow-orange border-tangerine/50 animate-shake' :
-      enabled    ? 'border-tangerine/20' : ''
-    }`}>
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-xs text-gray-500">FLAG KEY</span>
-            <code className="font-mono text-xs text-tangerine">legacy_promo_banner</code>
-          </div>
-          <h2 className="text-lg font-bold uppercase tracking-wide text-white">
-            Promo Banner + Kill-Switch
-          </h2>
-        </div>
-        <span className={enabled ? 'badge-orange' : 'badge-muted'}>
-          {enabled ? '● ENABLED' : '○ DISABLED'}
-        </span>
-      </div>
-
-      {/* Error spike banner */}
-      {errorState && (
-        <div className="mb-4 p-4 rounded-xl border border-tangerine bg-tangerine/10 animate-slide-in">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-tangerine font-mono font-bold text-sm">🔥 HTTP 500 — PRODUCTION ERROR SPIKE</span>
-              </div>
-              <div className="font-mono text-xs text-tangerine/80 space-y-0.5">
-                <div>GET /api/promo → 500 Internal Server Error</div>
-                <div>Error rate: 94.2% of requests</div>
-                <div>Stack: TypeError: Cannot read properties of null</div>
-                <div>  at PromoService.getActiveBanner (/app/services/promo.ts:142)</div>
-              </div>
-            </div>
-            <button onClick={onDismissError} className="text-tangerine/60 hover:text-tangerine text-lg leading-none">
-              ×
-            </button>
-          </div>
-          <div className="mt-3 p-2.5 bg-black-beauty rounded-lg border border-tangerine/30">
-            <div className="font-mono text-xs text-gray-500 mb-1">AGENT SKILL KILL-SWITCH (Workflow B)</div>
-            <code className="font-mono text-xs text-tangerine">
-              flagsmith flag disable legacy_promo_banner
-            </code>
-          </div>
-        </div>
-      )}
-
-      <div className={`rounded-xl border p-5 transition-all duration-500 ${
-        enabled
-          ? errorState
-            ? 'border-tangerine/60 bg-tangerine/5'
-            : 'border-tangerine/30 bg-tangerine/5'
-          : 'border-border-subtle bg-black-beauty'
-      }`}>
-        {enabled ? (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-tangerine text-lg">📢</span>
-                <span className="text-tangerine font-bold uppercase tracking-wider text-sm">
-                  Spring Sale — 30% OFF
-                </span>
-              </div>
-              {!errorState && (
-                <button onClick={onSimulateError} className="btn-danger text-xs py-1.5 px-3">
-                  ⚡ Simulate Error Spike
-                </button>
-              )}
-            </div>
-            <p className="text-gray-300 text-sm leading-relaxed">
-              Use code <code className="font-mono text-tangerine font-bold">SPRING2024</code> for 30% off
-              all orders. Limited time offer — expires Sunday midnight.
-            </p>
-            {errorState && (
-              <div className="mt-3 flex items-center gap-2 text-tangerine/70 font-mono text-xs">
-                <span className="animate-pulse">●</span>
-                <span>Promo API failing — kill-switch this flag to restore service</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-emerald-400 text-xl">✅</span>
-              <span className="text-emerald-400 font-semibold uppercase tracking-wider text-sm">
-                System Healthy — Banner Off
-              </span>
-            </div>
-            <p className="text-gray-500 text-sm leading-relaxed">
-              Kill-switch executed. <code className="font-mono text-gray-400">legacy_promo_banner</code> disabled.
-              Error spike cleared. No redeploy required.
-            </p>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 code-block">
-        <span className="text-gray-600"># Agent Skill Step B-6 (post kill-switch verify)</span>
-        {'\n'}
-        <span className="text-dazzling-blue">$</span>
-        <span className="text-gray-200"> flagsmith flag get legacy_promo_banner </span>
-        <span className="text-tangerine">--json --jq</span>
-        <span className="text-emerald-400"> {`'`}{`{name, enabled}`}{`'`}</span>
-        {'\n'}
-        <span className="text-gray-500">→ </span>
-        <span className={enabled ? 'text-tangerine' : 'text-emerald-400'}>
-          {`{"name":"legacy_promo_banner","enabled":${enabled}}`}
-        </span>
-        <span className="text-dazzling-blue cursor" />
-      </div>
-    </div>
-  )
-}
-
-// ── Token Efficiency Widget ───────────────────────────────────────────────────
-function TokenSaverWidget() {
-  const [animated, setAnimated] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setAnimated(true) },
-      { threshold: 0.3 }
-    )
-    if (ref.current) observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [])
-
-  const maxTokens = Math.max(...TOKEN_DATA.map((r) => r.tokens))
-
-  return (
-    <div className="card" ref={ref}>
-      <div className="flex items-center gap-2 mb-1">
-        <span className="text-lg">⚡</span>
-        <h2 className="text-lg font-bold uppercase tracking-wide text-white">
-          Token Efficiency — CLI Flag Read
-        </h2>
-      </div>
-      <p className="text-gray-500 text-sm mb-5">
-        Every read in the skill uses <code className="font-mono text-tangerine">--json --jq</code> to
-        extract only the minimum required fields, cutting token cost by{' '}
-        <strong className="text-emerald-400">≥ 97%</strong>.
-      </p>
-
-      <div className="space-y-4">
-        {TOKEN_DATA.map((row) => {
-          const pct = (row.tokens / maxTokens) * 100
-          const isFiltered = row.highlight === 'filtered'
-          return (
-            <div key={row.label}>
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-2">
-                  <span className={isFiltered ? 'badge-blue' : 'badge-orange'}>
-                    {isFiltered ? '✅ SKILL' : '❌ NAIVE'}
-                  </span>
-                  <span className="text-gray-300 text-sm font-semibold">{row.label}</span>
-                </div>
-                <span className={`font-mono font-bold text-sm ${
-                  isFiltered ? 'text-emerald-400' : 'text-tangerine'
-                }`}>
-                  {row.tokens.toLocaleString()} tokens
-                </span>
-              </div>
-              <div className="h-6 rounded-full bg-black-beauty border border-border-subtle overflow-hidden">
-                <div
-                  className={`h-full rounded-full token-bar-fill flex items-center pl-3 ${
-                    isFiltered
-                      ? 'bg-gradient-to-r from-dazzling-blue to-blue-400'
-                      : 'bg-gradient-to-r from-tangerine to-orange-400'
-                  }`}
-                  style={{ width: animated ? `${pct}%` : '0%' }}
-                >
-                  {pct > 15 && (
-                    <span className="font-mono text-white text-xs font-bold opacity-90">
-                      {pct.toFixed(0)}%
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="mt-1.5 code-block text-gray-500 !py-2">
-                <span className="text-dazzling-blue">$</span> {row.command}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="mt-5 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-emerald-400 font-bold text-sm uppercase tracking-wide mb-0.5">
-              Net Saving
-            </div>
-            <div className="text-gray-400 text-xs font-mono">
-              {(1842 - 44).toLocaleString()} tokens saved per flag read
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-emerald-400 font-bold font-mono text-3xl">97.6%</div>
-            <div className="text-gray-500 text-xs">token reduction</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Full benchmark table */}
-      <div className="mt-5">
-        <div className="font-mono text-xs text-gray-500 mb-2 uppercase tracking-wider">
-          Benchmark Table — Recorded Demo Run
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs font-mono border-collapse">
-            <thead>
-              <tr className="border-b border-border-subtle">
-                {['Command', 'Tokens', 'Chars', 'Reduction'].map((h) => (
-                  <th key={h} className="text-left text-gray-500 font-medium py-2 pr-4">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-subtle">
-              <tr>
-                <td className="py-2 pr-4 text-tangerine">flag list --json</td>
-                <td className="py-2 pr-4 text-tangerine font-bold">1,842</td>
-                <td className="py-2 pr-4 text-gray-400">7,368</td>
-                <td className="py-2 pr-4 text-gray-500">baseline</td>
-              </tr>
-              <tr>
-                <td className="py-2 pr-4 text-dazzling-blue">flag list --json --jq</td>
-                <td className="py-2 pr-4 text-emerald-400 font-bold">44</td>
-                <td className="py-2 pr-4 text-gray-400">176</td>
-                <td className="py-2 pr-4 text-emerald-400 font-bold">▼ 97.6%</td>
-              </tr>
-              <tr>
-                <td className="py-2 pr-4 text-dazzling-blue">flag get NAME --json --jq</td>
-                <td className="py-2 pr-4 text-emerald-400 font-bold">12</td>
-                <td className="py-2 pr-4 text-gray-400">48</td>
-                <td className="py-2 pr-4 text-emerald-400 font-bold">▼ 99.3%</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ── Safety Gate Preview ───────────────────────────────────────────────────────
-function SafetyGatePreview() {
-  return (
-    <div className="card">
-      <div className="flex items-center gap-2 mb-4">
-        <span className="text-lg">🛡️</span>
-        <h2 className="text-lg font-bold uppercase tracking-wide text-white">
-          Human Safety Gate
-        </h2>
-      </div>
-      <p className="text-gray-500 text-sm mb-4 leading-relaxed">
-        Before every flag mutation, the agent <strong className="text-white">must</strong> print
-        this summary and halt for explicit approval. No write command is ever
-        auto-executed.
-      </p>
-      <div className="code-block leading-relaxed whitespace-pre text-xs overflow-x-auto">
-        <span className="text-dazzling-blue">╔══════════════════════════════════════════════════════╗{'\n'}</span>
-        <span className="text-dazzling-blue">║</span>
-        <span className="text-tangerine">  ⚠️  FLAGSMITH SAFETY GATE — HUMAN APPROVAL REQUIRED  </span>
-        <span className="text-dazzling-blue">║{'\n'}</span>
-        <span className="text-dazzling-blue">╠══════════════════════════════════════════════════════╣{'\n'}</span>
-        <span className="text-dazzling-blue">║</span>
-        <span className="text-gray-400">  Target Environment : </span>
-        <span className="text-emerald-400">production                     </span>
-        <span className="text-dazzling-blue">║{'\n'}</span>
-        <span className="text-dazzling-blue">║</span>
-        <span className="text-gray-400">  Flag Key           : </span>
-        <span className="text-dazzling-blue">smart_checkout_v2              </span>
-        <span className="text-dazzling-blue">║{'\n'}</span>
-        <span className="text-dazzling-blue">║</span>
-        <span className="text-gray-400">  Action             : </span>
-        <span className="text-tangerine">ENABLE                         </span>
-        <span className="text-dazzling-blue">║{'\n'}</span>
-        <span className="text-dazzling-blue">║</span>
-        <span className="text-gray-400">  Blast Radius       : </span>
-        <span className="text-white">~100% checkout traffic         </span>
-        <span className="text-dazzling-blue">║{'\n'}</span>
-        <span className="text-dazzling-blue">║</span>
-        <span className="text-gray-400">  Exact Rollback Cmd : </span>
-        <span className="text-emerald-400">flagsmith flag disable ...      </span>
-        <span className="text-dazzling-blue">║{'\n'}</span>
-        <span className="text-dazzling-blue">╚══════════════════════════════════════════════════════╝{'\n'}</span>
-        <span className="text-gray-400">  Proceed? </span>
-        <span className="text-emerald-400 font-bold">[y/N]</span>
-        <span className="text-dazzling-blue cursor" />
-      </div>
-    </div>
-  )
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-// Main Page
-// ════════════════════════════════════════════════════════════════════════════
 export default function HomePage() {
   const [flags, setFlags] = useState<FlagState>(MOCK_FLAGS)
   const [status, setStatus] = useState<ConnectionStatus>('connecting')
@@ -579,131 +106,326 @@ export default function HomePage() {
     fetchFlags()
   }, [fetchFlags])
 
+  const statusMeta = {
+    connecting: { label: 'SYNCING', dot: 'bg-white/60 animate-pulse', text: 'text-white/70' },
+    live:       { label: 'SDK LIVE', dot: 'bg-dazzling-blue', text: 'text-white' },
+    offline:    { label: 'OFFLINE FALLBACK', dot: 'bg-tangerine', text: 'text-tangerine' },
+  }[status]
+
+  const filteredWidthPct = ((FILTERED_TOKENS / RAW_TOKENS) * 100).toFixed(2)
+
   return (
-    <div className="relative min-h-screen">
-      {/* Background glow layers */}
-      <div className="page-glow" />
+    <div className="relative min-h-screen bg-black-beauty text-[#E6E8EF]">
+      {/* Visible 40x40 architectural square grid + Dazzling Blue atmosphere */}
+      <div className="architectural-grid" />
+      <div className="blue-atmosphere" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
-
-        {/* ── Page Header ───────────────────────────────────────────────── */}
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full
-                          bg-dazzling-blue/10 border border-dazzling-blue/30 mb-5">
-            <span className="w-2 h-2 rounded-full bg-dazzling-blue animate-pulse" />
-            <span className="font-mono text-xs text-dazzling-blue font-semibold tracking-wider uppercase">
-              WeMakeDevs × Flagsmith Hackathon — Track 04
-            </span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mb-3">
-            Flagsmith{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-dazzling-blue to-blue-400">
-              Safe Release
-            </span>
-          </h1>
-          <p className="text-gray-400 text-base max-w-xl mx-auto leading-relaxed">
-            Agent Skill demo — Safe Feature Rollout &amp; Incident Kill-Switch
-            with <strong className="text-white">zero redeploy</strong> and{' '}
-            <strong className="text-tangerine">97%+ token reduction</strong>.
-          </p>
-        </div>
-
-        {/* ── Live Status ───────────────────────────────────────────────── */}
-        <StatusHeader
-          status={status}
-          flags={flags}
-          onRefresh={fetchFlags}
-          refreshing={refreshing}
-        />
-
-        {/* ── Feature Cards Row ─────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-          <CheckoutFeatureCard enabled={flags.smart_checkout_v2} />
-          <PromoBannerCard
-            enabled={flags.legacy_promo_banner}
-            onSimulateError={() => setErrorState(true)}
-            errorState={errorState}
-            onDismissError={() => setErrorState(false)}
-          />
-        </div>
-
-        {/* ── Token Saver Widget ────────────────────────────────────────── */}
-        <div className="mb-5">
-          <TokenSaverWidget />
-        </div>
-
-        {/* ── Safety Gate Preview ───────────────────────────────────────── */}
-        <div className="mb-8">
-          <SafetyGatePreview />
-        </div>
-
-        {/* ── Workflow Quick Reference ──────────────────────────────────── */}
-        <div className="card mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="text-lg">📋</span>
-            <h2 className="text-lg font-bold uppercase tracking-wide text-white">
-              Skill Workflows — Quick Reference
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Workflow A */}
-            <div className="p-4 rounded-xl border border-dazzling-blue/20 bg-dazzling-blue/5">
-              <div className="badge-blue mb-3">WORKFLOW A</div>
-              <div className="font-bold text-white text-sm mb-2 uppercase tracking-wide">
-                Safe Feature Rollout
-              </div>
-              {[
-                'git diff — inspect risky changes',
-                'flagsmith flag list --json --jq (audit)',
-                'Create / bind flag (Safety Gate)',
-                'Wrap code behind flag check',
-                'Enable flag + gh pr create',
-              ].map((step, i) => (
-                <div key={step} className="flex items-start gap-2 text-xs text-gray-400 mb-1.5">
-                  <span className="text-dazzling-blue font-mono font-bold flex-shrink-0">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span>{step}</span>
-                </div>
-              ))}
+      {/* Asymmetric Top Status Bar */}
+      <div className="relative z-10 border-b border-dazzling-blue/35 bg-panel/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
+          <div className="flex flex-wrap items-center gap-5">
+            <div className="flex items-center gap-2.5">
+              <span className={`h-2 w-2 rounded-[1px] ${statusMeta.dot}`} />
+              <span className={`font-mono text-xs font-semibold tracking-wider tabular-nums ${statusMeta.text}`}>
+                {statusMeta.label}
+              </span>
             </div>
-            {/* Workflow B */}
-            <div className="p-4 rounded-xl border border-tangerine/20 bg-tangerine/5">
-              <div className="badge-orange mb-3">WORKFLOW B</div>
-              <div className="font-bold text-white text-sm mb-2 uppercase tracking-wide">
-                Incident Kill-Switch
-              </div>
-              {[
-                'Gather error log / failing route',
-                'rg/grep — trace to flag key',
-                'flagsmith flag get --json --jq (verify)',
-                'Kill-switch with Safety Gate',
-                'flagsmith flag disable + gh issue create',
-              ].map((step, i) => (
-                <div key={step} className="flex items-start gap-2 text-xs text-gray-400 mb-1.5">
-                  <span className="text-tangerine font-mono font-bold flex-shrink-0">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span>{step}</span>
-                </div>
-              ))}
+
+            <span className="hidden h-3.5 w-px bg-dazzling-blue/35 sm:inline-block" />
+
+            <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
+              <span className="text-white/50">
+                smart_checkout_v2:{' '}
+                <strong className={flags.smart_checkout_v2 ? 'text-dazzling-blue' : 'text-white/70'}>
+                  {flags.smart_checkout_v2 ? 'ON' : 'OFF'}
+                </strong>
+              </span>
+              <span className="text-white/50">
+                legacy_promo_banner:{' '}
+                <strong className={flags.legacy_promo_banner ? 'text-tangerine' : 'text-white/70'}>
+                  {flags.legacy_promo_banner ? 'ON' : 'OFF'}
+                </strong>
+              </span>
             </div>
           </div>
-        </div>
 
-        {/* ── Footer ───────────────────────────────────────────────────── */}
-        <footer className="text-center text-gray-600 text-xs font-mono space-y-1">
-          <div>
-            <span className="text-dazzling-blue">flagsmith-safe-release</span> — WeMakeDevs × Flagsmith Hackathon Track 04
-          </div>
-          <div>
-            Built with{' '}
-            <span className="text-tangerine">Next.js 14</span> ·{' '}
-            <span className="text-dazzling-blue">Flagsmith JS SDK</span> ·{' '}
-            <span className="text-white">Tailwind CSS</span>
-          </div>
-        </footer>
+          <button
+            type="button"
+            onClick={fetchFlags}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-[2px] border border-dazzling-blue/50 bg-dazzling-blue/10 px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-colors hover:border-dazzling-blue hover:bg-dazzling-blue/25 disabled:opacity-50"
+          >
+            <svg
+              className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.75}
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            {refreshing ? 'Refreshing...' : 'Refresh Flags'}
+          </button>
+        </div>
       </div>
+
+      {/* Main Architectural Canvas */}
+      <main className="relative z-10 mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-12">
+        {/* Left-Aligned Asymmetric Split Header */}
+        <section className="mb-10 grid grid-cols-1 items-end gap-6 border-b border-dazzling-blue/30 pb-8 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <div className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-dazzling-blue">
+              FLAGSMITH CLI // AGENT SKILL v1.0
+            </div>
+            <h1 className="font-display text-3xl font-bold tracking-[-0.04em] text-white sm:text-5xl">
+              Zero-Redeploy Release Control
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm text-white/65 sm:text-base">
+              Deterministic flag rollouts and instant kill-switches with 97% lower LLM context overhead.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2 border-t border-dazzling-blue/25 pt-4 font-mono text-xs tabular-nums lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-white/40">Safety Gate</div>
+              <div className="mt-0.5 text-white/90">MANDATORY [y/N]</div>
+            </div>
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-white/40">Read Filter</div>
+              <div className="mt-0.5 text-dazzling-blue">--json --jq</div>
+            </div>
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-white/40">Incident Mode</div>
+              <div className={`mt-0.5 ${errorState ? 'text-tangerine' : 'text-white/90'}`}>
+                {errorState ? 'ACTIVE SPIKE' : 'NOMINAL'}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-white/40">Context Delta</div>
+              <div className="mt-0.5 text-white/90">-{SAVED_PCT}</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Primary Two-Column Operational Panels */}
+        <section className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Panel 01: smart_checkout_v2 */}
+          <article
+            className={`arch-panel flex flex-col justify-between p-6 transition-all duration-300 ${
+              flags.smart_checkout_v2
+                ? 'border-l-2 border-l-dazzling-blue shadow-panel-blue'
+                : ''
+            }`}
+          >
+            <CornerTicks />
+
+            <div>
+              <div className="flex items-start justify-between gap-4 border-b border-dazzling-blue/20 pb-4">
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-white/45">
+                    PANEL 01 // <span className="text-dazzling-blue">smart_checkout_v2</span>
+                  </div>
+                  <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-white">
+                    Checkout Pipeline
+                  </h2>
+                </div>
+                <span
+                  className={`rounded-[2px] border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wider ${
+                    flags.smart_checkout_v2
+                      ? 'border-dazzling-blue bg-dazzling-blue/20 text-white'
+                      : 'border-white/15 bg-white/5 text-white/55'
+                  }`}
+                >
+                  {flags.smart_checkout_v2 ? 'ENABLED' : 'DISABLED'}
+                </span>
+              </div>
+
+              <div className="py-5">
+                {flags.smart_checkout_v2 ? (
+                  <>
+                    <p className="text-sm font-medium text-white">
+                      One-Click Edge Checkout (v2) — Sub-120ms accelerated path
+                    </p>
+                    <div className="mt-5 grid grid-cols-3 divide-x divide-dazzling-blue/25 border-y border-dazzling-blue/25 py-3 font-mono tabular-nums">
+                      <div className="pr-3">
+                        <div className="text-[10px] uppercase text-white/45">Conversion</div>
+                        <div className="mt-0.5 text-base font-bold text-white">+34%</div>
+                      </div>
+                      <div className="px-3">
+                        <div className="text-[10px] uppercase text-white/45">Drop-off</div>
+                        <div className="mt-0.5 text-base font-bold text-white">-52%</div>
+                      </div>
+                      <div className="pl-3">
+                        <div className="text-[10px] uppercase text-white/45">Edge Latency</div>
+                        <div className="mt-0.5 text-base font-bold text-dazzling-blue">12ms</div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-white/75">
+                    Legacy Multi-Step Flow (v1) — Active baseline route
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-dazzling-blue/20 pt-4 font-mono text-xs tabular-nums">
+              <div className="text-white/45">
+                $ flagsmith flag get smart_checkout_v2 --json --jq &apos;{'{name, enabled}'}&apos;
+              </div>
+              <div className="mt-1 text-white/85">
+                {'-> '}
+                {`{"name":"smart_checkout_v2","enabled":${flags.smart_checkout_v2}}`}
+              </div>
+            </div>
+          </article>
+
+          {/* Panel 02: legacy_promo_banner */}
+          <article
+            className={`arch-panel flex flex-col justify-between p-6 transition-all duration-300 ${
+              errorState
+                ? 'border-tangerine/70 border-l-2 border-l-tangerine shadow-panel-orange'
+                : ''
+            }`}
+          >
+            <CornerTicks alert={errorState} />
+
+            <div>
+              <div className="flex items-start justify-between gap-4 border-b border-dazzling-blue/20 pb-4">
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-white/45">
+                    PANEL 02 //{' '}
+                    <span className={flags.legacy_promo_banner ? 'text-tangerine' : 'text-white/60'}>
+                      legacy_promo_banner
+                    </span>
+                  </div>
+                  <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-white">
+                    Promotional Banner Service
+                  </h2>
+                </div>
+                <span
+                  className={`rounded-[2px] border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wider ${
+                    errorState
+                      ? 'border-tangerine bg-tangerine/20 text-tangerine'
+                      : flags.legacy_promo_banner
+                      ? 'border-tangerine/50 bg-tangerine/10 text-tangerine'
+                      : 'border-white/15 bg-white/5 text-white/55'
+                  }`}
+                >
+                  {errorState ? 'INCIDENT 500' : flags.legacy_promo_banner ? 'ENABLED' : 'KILLED'}
+                </span>
+              </div>
+
+              <div className="py-5">
+                {flags.legacy_promo_banner ? (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-sm font-medium text-white">
+                        Active Campaign Module — Live storefront injection
+                      </p>
+                      {!errorState && (
+                        <button
+                          type="button"
+                          onClick={() => setErrorState(true)}
+                          className="rounded-[2px] bg-tangerine px-3.5 py-1.5 font-mono text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                        >
+                          Inject 500 Latency Spike
+                        </button>
+                      )}
+                    </div>
+
+                    {errorState && (
+                      <div className="border-l-2 border-tangerine bg-tangerine/10 px-4 py-3 font-mono text-xs">
+                        <div className="font-bold text-tangerine">
+                          HTTP 500 // PRODUCTION LATENCY SPIKE ON /api/promo
+                        </div>
+                        <div className="mt-1 text-white/75">
+                          Error rate: 94.2% — TypeError at PromoService.getActiveBanner (promo.ts:142)
+                        </div>
+                        <div className="mt-2 text-tangerine">
+                          Kill-Switch: flagsmith flag disable legacy_promo_banner
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm font-medium text-white">
+                    Module Isolated via Kill-Switch — Zero customer impact
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-dazzling-blue/20 pt-4 font-mono text-xs tabular-nums">
+              <div className="text-white/45">
+                $ flagsmith flag get legacy_promo_banner --json --jq &apos;{'{name, enabled}'}&apos;
+              </div>
+              <div className={`mt-1 ${errorState ? 'text-tangerine' : 'text-white/85'}`}>
+                {'-> '}
+                {`{"name":"legacy_promo_banner","enabled":${flags.legacy_promo_banner}}`}
+              </div>
+            </div>
+          </article>
+        </section>
+
+        {/* Panel 03: Full-Width Context Token Telemetry Split Bar */}
+        <section className="arch-panel p-6">
+          <CornerTicks />
+
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dazzling-blue/20 pb-4">
+            <div>
+              <div className="font-mono text-[11px] uppercase tracking-wider text-white/45">
+                PANEL 03 // TELEMETRY
+              </div>
+              <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-white">
+                Context Token Telemetry
+              </h2>
+            </div>
+            <div className="font-mono text-xs tabular-nums text-dazzling-blue">
+              {SAVED_PCT} CONTEXT REDUCTION PER READ
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {/* Left Side: Raw CLI Payload */}
+            <div>
+              <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
+                <span className="font-semibold text-white">Raw CLI Payload (1,842 tokens)</span>
+                <span className="text-tangerine">100.0%</span>
+              </div>
+              <div className="mt-2 h-2.5 w-full rounded-[2px] bg-white/5">
+                <div className="h-full w-full rounded-[2px] bg-tangerine" />
+              </div>
+              <div className="mt-2 font-mono text-[11px] text-white/45">
+                $ flagsmith flag list --json
+              </div>
+            </div>
+
+            {/* Right Side: jq-Filtered Skill Output */}
+            <div>
+              <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
+                <span className="font-semibold text-white">
+                  jq-Filtered Skill Output (45 tokens — 97.5% saved)
+                </span>
+                <span className="text-dazzling-blue">{filteredWidthPct}%</span>
+              </div>
+              <div className="mt-2 h-2.5 w-full rounded-[2px] bg-white/5">
+                <div
+                  className="h-full rounded-[2px] bg-dazzling-blue"
+                  style={{ width: `${filteredWidthPct}%`, minWidth: '10px' }}
+                />
+              </div>
+              <div className="mt-2 font-mono text-[11px] text-white/45">
+                $ flagsmith flag list --json --jq &apos;.[] | {'{name, enabled}'}&apos;
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   )
 }
