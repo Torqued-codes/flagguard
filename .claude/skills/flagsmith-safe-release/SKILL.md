@@ -1,4 +1,4 @@
----
+﻿---
 name: flagsmith-safe-release
 description: >
   Use this skill whenever the user wants to safely release a new feature,
@@ -10,7 +10,7 @@ description: >
   write command and enforces token-efficient `--json --jq` filtering on every
   read command.
 version: "1.0.0"
-author: flagsmith-safe-release (WeMakeDevs × Flagsmith Hackathon – Track 04)
+author: flagsmith-safe-release (WeMakeDevs Ã— Flagsmith Hackathon â€“ Track 04)
 tools:
   - flagsmith   # Flagsmith CLI  (npm i -g flagsmith-cli  OR  pip install flagsmith-cli)
   - git
@@ -23,26 +23,26 @@ tools:
 
 > **Token Contract:** Every `flagsmith` read command in this skill pipes through
 > `--json --jq '<selector>'` so that only the minimum required fields reach the
-> agent context. Raw JSON output (≈1,800+ tokens per environment) is **never**
-> loaded. Expected token cost per command: **≤ 50 tokens**.
+> agent context. Raw JSON output (â‰ˆ1,800+ tokens per environment) is **never**
+> loaded. Expected token cost per command: **â‰¤ 50 tokens**.
 
 ---
 
 ## Prerequisites
 
 ```bash
-# 1 — Install Flagsmith CLI (pick one)
+# 1 â€” Install Flagsmith CLI (pick one)
 npm install -g flagsmith-cli           # Node 18+
 pip install flagsmith-cli              # Python 3.9+
 
-# 2 — Authenticate
+# 2 â€” Authenticate
 flagsmith init                         # interactive: paste your API key + env key
 
-# 3 — Verify auth
+# 3 â€” Verify auth
 flagsmith whoami --json --jq '{project, environment}'
-# → {"project": "my-app", "environment": "production"}
+# â†’ {"project": "my-app", "environment": "production"}
 
-# 4 — GitHub CLI (for PR / issue automation)
+# 4 â€” GitHub CLI (for PR / issue automation)
 gh auth login
 ```
 
@@ -50,47 +50,47 @@ gh auth login
 
 ## Mandatory Operational Rules
 
-### Rule 1 — Token Efficiency (NEVER skip)
+### Rule 1 â€” Token Efficiency (NEVER skip)
 
-| ❌ Forbidden                        | ✅ Required                                                            |
+| âŒ Forbidden                        | âœ… Required                                                            |
 |-------------------------------------|-----------------------------------------------------------------------|
-| `flagsmith flag list --json`        | `flagsmith flag list --json --jq '.[] \| {name, enabled}'`           |
-| `flagsmith feature get NAME --json` | `flagsmith feature get NAME --json --jq '{name, enabled, value}'`    |
+| `flagsmith flag list --json`        | `flagsmith flag list --json --jq '.[] \| {feature, enabled}'`           |
+| `flagsmith feature get NAME --json` | `flagsmith feature get NAME --json --jq '{feature, enabled, value}'`    |
 | Piping raw JSON to context          | Always extract the minimal fields you actually need                   |
 
-### Rule 2 — Human Safety Gate (NEVER skip)
+### Rule 2 â€” Human Safety Gate (NEVER skip)
 
 Before executing **any** write or mutation command (`flag enable`, `flag disable`,
 `feature create`, `gh pr create`, `gh issue create`), the agent MUST:
 
 1. Print the **Safety Gate Summary** block (see template below).
-2. **HALT** — do not proceed until the human types `y` or `yes`.
+2. **HALT** â€” do not proceed until the human types `y` or `yes`.
 3. If the human types anything else (or nothing), **abort the entire workflow**
-   and print `🛑 Aborted. No changes were made.`
+   and print `ðŸ›‘ Aborted. No changes were made.`
 
 **Safety Gate Summary Template:**
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║  ⚠️  FLAGSMITH SAFETY GATE — HUMAN APPROVAL REQUIRED            ║
-╠══════════════════════════════════════════════════════════════════╣
-║  Target Environment : <env>                                      ║
-║  Flag Key           : <flag_key>                                 ║
-║  Action             : <ENABLE | DISABLE | CREATE | PR | ISSUE>  ║
-║  Blast Radius       : <estimated % of users / services affected> ║
-║  Exact Rollback Cmd : flagsmith flag <enable|disable> <flag_key> ║
-╚══════════════════════════════════════════════════════════════════╝
+â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—
+â•‘  âš ï¸  FLAGSMITH SAFETY GATE â€” HUMAN APPROVAL REQUIRED            â•‘
+â• â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•£
+â•‘  Target Environment : <env>                                      â•‘
+â•‘  Flag Key           : <flag_key>                                 â•‘
+â•‘  Action             : <ENABLE | DISABLE | CREATE | PR | ISSUE>  â•‘
+â•‘  Blast Radius       : <estimated % of users / services affected> â•‘
+â•‘  Exact Rollback Cmd : flagsmith flag <enable|disable> <flag_key> â•‘
+â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   Proceed? [y/N]:
 ```
 
 ---
 
-## Workflow A — Safe Feature Rollout ("Ship Safely")
+## Workflow A â€” Safe Feature Rollout ("Ship Safely")
 
 Use when: a user wants to merge risky new code (payment, checkout, API route,
 database migration) with a feature flag guard so it can be toggled without
 a redeploy.
 
-### Step A-1 — Inspect recent changes
+### Step A-1 â€” Inspect recent changes
 
 ```bash
 # See what changed, focus on high-risk paths
@@ -102,34 +102,34 @@ git diff HEAD~1 -- '**/payment*' '**/checkout*' '**/api*'
 Identify files that touch: payments, checkouts, auth, pricing, promotions,
 external API calls, or database migrations. These are **flag candidates**.
 
-### Step A-2 — Audit existing flags (token-efficient)
+### Step A-2 â€” Audit existing flags (token-efficient)
 
 ```bash
-flagsmith flag list --json --jq '.[] | {name, enabled}'
+flagsmith flag list --json --jq '.[] | {feature, enabled}'
 ```
 
-Expected output (≈ 45 tokens for 5 flags):
+Expected output (â‰ˆ 45 tokens for 5 flags):
 ```json
-{"name": "smart_checkout_v2",   "enabled": false}
-{"name": "legacy_promo_banner", "enabled": true}
-{"name": "dark_mode_beta",      "enabled": false}
+{"feature": "smart_checkout_v2",   "enabled": false}
+{"feature": "legacy_promo_banner", "enabled": true}
+{"feature": "dark_mode_beta",      "enabled": false}
 ```
 
 Determine whether the target flag already exists. If it does, skip Step A-3.
 
-### Step A-3 — Create the feature flag (if new)
+### Step A-3 â€” Create the feature flag (if new)
 
 > **Safety Gate required before this step.**
 
 ```bash
-# Safety Gate Summary → wait for [y/N]
+# Safety Gate Summary â†’ wait for [y/N]
 
 flagsmith feature create smart_checkout_v2 \
   --description "AI-powered one-click checkout (v2). Rollback: flagsmith flag disable smart_checkout_v2" \
   --default-enabled false
 ```
 
-### Step A-4 — Wrap new code behind the flag
+### Step A-4 â€” Wrap new code behind the flag
 
 The agent edits the source file to gate the risky code behind the flag check.
 Use the idiomatic pattern for the detected language/framework:
@@ -141,10 +141,10 @@ import flagsmith from 'flagsmith/isomorphic';
 await flagsmith.init({ environmentID: process.env.NEXT_PUBLIC_FLAGSMITH_ENV_KEY! });
 
 if (flagsmith.hasFeature('smart_checkout_v2')) {
-  // ✅ New AI checkout path — only active when flag is ENABLED
+  // âœ… New AI checkout path â€” only active when flag is ENABLED
   return <SmartCheckoutV2 />;
 } else {
-  // 🔄 Stable v1 checkout path
+  // ðŸ”„ Stable v1 checkout path
   return <CheckoutV1 />;
 }
 ```
@@ -180,18 +180,18 @@ State    : disabled (safe default)
 Rollback : flagsmith flag disable smart_checkout_v2"
 ```
 
-### Step A-5 — Safety Gate + Enable flag + Open PR
+### Step A-5 â€” Safety Gate + Enable flag + Open PR
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║  ⚠️  FLAGSMITH SAFETY GATE — HUMAN APPROVAL REQUIRED            ║
-╠══════════════════════════════════════════════════════════════════╣
-║  Target Environment : production                                 ║
-║  Flag Key           : smart_checkout_v2                          ║
-║  Action             : ENABLE + OPEN PR                           ║
-║  Blast Radius       : ~100% of checkout traffic                  ║
-║  Exact Rollback Cmd : flagsmith flag disable smart_checkout_v2   ║
-╚══════════════════════════════════════════════════════════════════╝
+â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—
+â•‘  âš ï¸  FLAGSMITH SAFETY GATE â€” HUMAN APPROVAL REQUIRED            â•‘
+â• â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•£
+â•‘  Target Environment : production                                 â•‘
+â•‘  Flag Key           : smart_checkout_v2                          â•‘
+â•‘  Action             : ENABLE + OPEN PR                           â•‘
+â•‘  Blast Radius       : ~100% of checkout traffic                  â•‘
+â•‘  Exact Rollback Cmd : flagsmith flag disable smart_checkout_v2   â•‘
+â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   Proceed? [y/N]:
 ```
 
@@ -200,14 +200,14 @@ Upon `y`:
 flagsmith flag enable smart_checkout_v2
 
 gh pr create \
-  --title "feat: smart_checkout_v2 — AI one-click checkout [flagged]" \
+  --title "feat: smart_checkout_v2 â€” AI one-click checkout [flagged]" \
   --body "## Summary
 Introduces AI-powered one-click checkout behind a Flagsmith feature flag.
 
 ## Flag Details
 | Key | Environment | State After Merge |
 |-----|-------------|-------------------|
-| \`smart_checkout_v2\` | production | ✅ Enabled |
+| \`smart_checkout_v2\` | production | âœ… Enabled |
 
 ## Rollback (zero-deploy, instant)
 \`\`\`bash
@@ -216,32 +216,32 @@ flagsmith flag disable smart_checkout_v2
 
 ## Token-efficient flag verification
 \`\`\`bash
-flagsmith flag get smart_checkout_v2 --json --jq '{name, enabled}'
+flagsmith flag get smart_checkout_v2 --json --jq '{feature, enabled}'
 \`\`\`" \
   --assignee @me
 ```
 
-### Step A-6 — Verify post-enable state
+### Step A-6 â€” Verify post-enable state
 
 ```bash
-flagsmith flag get smart_checkout_v2 --json --jq '{name, enabled}'
-# → {"name": "smart_checkout_v2", "enabled": true}
+flagsmith flag get smart_checkout_v2 --json --jq '{feature, enabled}'
+# â†’ {"feature": "smart_checkout_v2", "enabled": true}
 ```
 
-✅ **Workflow A complete.** The feature is live. Any issue → run rollback:
+âœ… **Workflow A complete.** The feature is live. Any issue â†’ run rollback:
 ```bash
 flagsmith flag disable smart_checkout_v2
 ```
 
 ---
 
-## Workflow B — Incident Kill-Switch ("Put Out the Fire")
+## Workflow B â€” Incident Kill-Switch ("Put Out the Fire")
 
 Use when: a user reports a production 5xx error spike, a broken feature,
 degraded performance, or asks to "disable", "kill", or "turn off" a feature
 immediately without a redeploy.
 
-### Step B-1 — Gather incident signal
+### Step B-1 â€” Gather incident signal
 
 Collect from the user (or infer from logs):
 - The failing **route** (e.g., `/api/promo`, `/checkout`)
@@ -254,7 +254,7 @@ INCIDENT_TS=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 echo "Incident opened: $INCIDENT_TS"
 ```
 
-### Step B-2 — Trace broken code to Flagsmith flag key
+### Step B-2 â€” Trace broken code to Flagsmith flag key
 
 ```bash
 # Search codebase for the failing route/component (use rg if available, else grep)
@@ -269,51 +269,51 @@ grep -r "legacy_promo_banner" --include="*.ts" --include="*.tsx" \
 This surfaces the exact file(s) and line numbers where the flag is checked.
 Record: `ROOT_CAUSE_FILE` and `ROOT_CAUSE_LINE`.
 
-### Step B-3 — Verify live flag state (token-efficient)
+### Step B-3 â€” Verify live flag state (token-efficient)
 
 ```bash
-flagsmith flag get legacy_promo_banner --json --jq '{name, enabled}'
-# → {"name": "legacy_promo_banner", "enabled": true}
+flagsmith flag get legacy_promo_banner --json --jq '{feature, enabled}'
+# â†’ {"feature": "legacy_promo_banner", "enabled": true}
 ```
 
 Confirm the flag is **enabled** (i.e., the broken feature is currently ON).
 
-### Step B-4 — Safety Gate (Incident Mode)
+### Step B-4 â€” Safety Gate (Incident Mode)
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║  🔥 FLAGSMITH SAFETY GATE — INCIDENT KILL-SWITCH                ║
-╠══════════════════════════════════════════════════════════════════╣
-║  Target Environment : production                                 ║
-║  Flag Key           : legacy_promo_banner                        ║
-║  Action             : DISABLE (kill-switch)                      ║
-║  Active Impact      : Production error spike on /api/promo       ║
-║  Re-enable Cmd      : flagsmith flag enable legacy_promo_banner  ║
-╚══════════════════════════════════════════════════════════════════╝
+â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—
+â•‘  ðŸ”¥ FLAGSMITH SAFETY GATE â€” INCIDENT KILL-SWITCH                â•‘
+â• â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•£
+â•‘  Target Environment : production                                 â•‘
+â•‘  Flag Key           : legacy_promo_banner                        â•‘
+â•‘  Action             : DISABLE (kill-switch)                      â•‘
+â•‘  Active Impact      : Production error spike on /api/promo       â•‘
+â•‘  Re-enable Cmd      : flagsmith flag enable legacy_promo_banner  â•‘
+â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   Confirm kill-switch? [y/N]:
 ```
 
-### Step B-5 — Execute kill-switch
+### Step B-5 â€” Execute kill-switch
 
-Upon `y` — single command, instant, zero redeploy:
+Upon `y` â€” single command, instant, zero redeploy:
 ```bash
 flagsmith flag disable legacy_promo_banner
 ```
 
-### Step B-6 — Verify kill-switch success
+### Step B-6 â€” Verify kill-switch success
 
 ```bash
-flagsmith flag get legacy_promo_banner --json --jq '{name, enabled}'
-# → {"name": "legacy_promo_banner", "enabled": false}
+flagsmith flag get legacy_promo_banner --json --jq '{feature, enabled}'
+# â†’ {"feature": "legacy_promo_banner", "enabled": false}
 ```
 
-✅ Feature is OFF. Error spike should clear within seconds (SDK poll interval).
+âœ… Feature is OFF. Error spike should clear within seconds (SDK poll interval).
 
-### Step B-7 — Auto-create post-mortem GitHub issue
+### Step B-7 â€” Auto-create post-mortem GitHub issue
 
 ```bash
 gh issue create \
-  --title "[INCIDENT] legacy_promo_banner kill-switch — $INCIDENT_TS" \
+  --title "[INCIDENT] legacy_promo_banner kill-switch â€” $INCIDENT_TS" \
   --label "incident,post-mortem" \
   --body "## Incident Summary
 **Opened :** $INCIDENT_TS
@@ -346,11 +346,11 @@ flagsmith flag enable legacy_promo_banner
 
 ## Token-Efficient State Verification
 \`\`\`bash
-flagsmith flag get legacy_promo_banner --json --jq '{name, enabled}'
+flagsmith flag get legacy_promo_banner --json --jq '{feature, enabled}'
 \`\`\`"
 ```
 
-✅ **Workflow B complete.** Incident resolved. Post-mortem issue created.
+âœ… **Workflow B complete.** Incident resolved. Post-mortem issue created.
 
 ---
 
@@ -358,9 +358,9 @@ flagsmith flag get legacy_promo_banner --json --jq '{name, enabled}'
 
 | Task | Command |
 |------|---------|
-| List all flags (token-efficient) | `flagsmith flag list --json --jq '.[] \| {name, enabled}'` |
-| Get single flag state | `flagsmith flag get <name> --json --jq '{name, enabled}'` |
-| Get flag + value | `flagsmith feature get <name> --json --jq '{name, enabled, value}'` |
+| List all flags (token-efficient) | `flagsmith flag list --json --jq '.[] \| {feature, enabled}'` |
+| Get single flag state | `flagsmith flag get <name> --json --jq '{feature, enabled}'` |
+| Get flag + value | `flagsmith feature get <name> --json --jq '{feature, enabled, value}'` |
 | Enable flag (after Safety Gate) | `flagsmith flag enable <name>` |
 | Disable flag (after Safety Gate) | `flagsmith flag disable <name>` |
 | Create flag (disabled by default) | `flagsmith feature create <name> --default-enabled false` |
@@ -374,7 +374,7 @@ flagsmith flag get legacy_promo_banner --json --jq '{name, enabled}'
 |---------|-----------|-----|
 | `flagsmith: command not found` | CLI not installed | `npm i -g flagsmith-cli` |
 | `401 Unauthorized` | Bad API key | `flagsmith init` (re-authenticate) |
-| `Flag not found` | Key typo or wrong env | `flagsmith flag list --json --jq '.[] \| {name}'` to list valid keys |
+| `Flag not found` | Key typo or wrong env | `flagsmith flag list --json --jq '.[] \| {feature}'` to list valid keys |
 | `jq: command not found` | jq not installed | `apt install jq` / `brew install jq` |
 | `gh: authentication required` | GH CLI not authed | `gh auth login` |
 
@@ -383,7 +383,7 @@ flagsmith flag get legacy_promo_banner --json --jq '{name, enabled}'
 ## Safety Contract
 
 This skill guarantees:
-1. **No flag mutation without human approval** — the Safety Gate cannot be bypassed.
-2. **No raw JSON in context** — `--json --jq` is mandatory on every read.
-3. **Every PR and issue embeds the exact rollback command** — zero guesswork during incidents.
-4. **All changes are reversible in one command** — rollback is always surfaced before the action.
+1. **No flag mutation without human approval** â€” the Safety Gate cannot be bypassed.
+2. **No raw JSON in context** â€” `--json --jq` is mandatory on every read.
+3. **Every PR and issue embeds the exact rollback command** â€” zero guesswork during incidents.
+4. **All changes are reversible in one command** â€” rollback is always surfaced before the action.

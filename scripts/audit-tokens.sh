@@ -1,7 +1,7 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # =============================================================================
 # scripts/audit-tokens.sh
-# Flagsmith Safe Release — Token Efficiency Auditor
+# Flagsmith Safe Release â€” Token Efficiency Auditor
 #
 # Measures and logs the exact token count difference between:
 #   - Raw `flagsmith flag list --json`              (naive, bloated)
@@ -16,12 +16,12 @@
 
 set -euo pipefail
 
-# ── Defaults ─────────────────────────────────────────────────────────────────
+# â”€â”€ Defaults â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 LOG_FILE="${LOG_FILE:-./token-audit-$(date +%Y%m%d-%H%M%S).log}"
 ENV_NAME="${1:-production}"
 TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 
-# ── Colors ───────────────────────────────────────────────────────────────────
+# â”€â”€ Colors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 BLUE='\033[0;34m'
 ORANGE='\033[0;33m'
 GREEN='\033[0;32m'
@@ -31,10 +31,10 @@ RESET='\033[0m'
 
 banner() {
   echo -e "${BOLD}${BLUE}"
-  echo "╔══════════════════════════════════════════════════════════════╗"
-  echo "║   Flagsmith Safe Release — Token Efficiency Auditor          ║"
-  echo "║   WeMakeDevs × Flagsmith Hackathon – Track 04               ║"
-  echo "╚══════════════════════════════════════════════════════════════╝"
+  echo "â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—"
+  echo "â•‘   Flagsmith Safe Release â€” Token Efficiency Auditor          â•‘"
+  echo "â•‘   WeMakeDevs Ã— Flagsmith Hackathon â€“ Track 04               â•‘"
+  echo "â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•"
   echo -e "${RESET}"
 }
 
@@ -42,7 +42,7 @@ log() {
   echo -e "$1" | tee -a "$LOG_FILE"
 }
 
-# ── Token counter (uses tiktoken if available, else character-based estimate) ─
+# â”€â”€ Token counter (uses tiktoken if available, else character-based estimate) â”€
 count_tokens() {
   local text="$1"
   if python3 -c "import tiktoken" 2>/dev/null; then
@@ -59,7 +59,7 @@ print(len(enc.encode(content)))
   fi
 }
 
-# ── Dependency checks ─────────────────────────────────────────────────────────
+# â”€â”€ Dependency checks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 check_deps() {
   local missing=()
   for dep in jq flagsmith; do
@@ -68,13 +68,13 @@ check_deps() {
     fi
   done
   if [ ${#missing[@]} -gt 0 ]; then
-    echo -e "${RED}❌ Missing dependencies: ${missing[*]}${RESET}"
+    echo -e "${RED}âŒ Missing dependencies: ${missing[*]}${RESET}"
     echo "   Install: npm i -g flagsmith-cli && apt install jq"
     exit 1
   fi
 }
 
-# ── Run a flagsmith read and time it ─────────────────────────────────────────
+# â”€â”€ Run a flagsmith read and time it â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 run_and_measure() {
   local label="$1"
   local cmd="$2"
@@ -94,7 +94,7 @@ run_and_measure() {
   echo "$label|$tokens|${duration}ms|$output"
 }
 
-# ── Mock data for offline / demo mode ────────────────────────────────────────
+# â”€â”€ Mock data for offline / demo mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 generate_mock_raw() {
   cat <<'MOCK'
 [
@@ -106,7 +106,7 @@ generate_mock_raw() {
     "initial_value": null,
     "is_archived": false,
     "multivariate_options": [],
-    "name": "smart_checkout_v2",
+    "feature": "smart_checkout_v2",
     "owners": [{"id": 101, "email": "eng@company.com", "first_name": "Alice", "last_name": "Dev"}],
     "project": {"id": 42, "name": "ecommerce-platform"},
     "tags": [{"id": 1, "label": "checkout", "color": "#1338C5"}, {"id": 2, "label": "v2", "color": "#F45802"}],
@@ -122,7 +122,7 @@ generate_mock_raw() {
     "initial_value": "SPRING2024",
     "is_archived": false,
     "multivariate_options": [],
-    "name": "legacy_promo_banner",
+    "feature": "legacy_promo_banner",
     "owners": [{"id": 102, "email": "marketing@company.com", "first_name": "Bob", "last_name": "Mkt"}],
     "project": {"id": 42, "name": "ecommerce-platform"},
     "tags": [{"id": 3, "label": "marketing", "color": "#FF6B6B"}, {"id": 4, "label": "legacy", "color": "#888888"}],
@@ -138,7 +138,7 @@ generate_mock_raw() {
     "initial_value": null,
     "is_archived": false,
     "multivariate_options": [],
-    "name": "dark_mode_beta",
+    "feature": "dark_mode_beta",
     "owners": [{"id": 101, "email": "eng@company.com", "first_name": "Alice", "last_name": "Dev"}],
     "project": {"id": 42, "name": "ecommerce-platform"},
     "tags": [{"id": 5, "label": "ui", "color": "#9B59B6"}],
@@ -152,13 +152,13 @@ MOCK
 
 generate_mock_filtered() {
   cat <<'MOCK'
-{"name": "smart_checkout_v2",   "enabled": false}
-{"name": "legacy_promo_banner", "enabled": true}
-{"name": "dark_mode_beta",      "enabled": false}
+{"feature": "smart_checkout_v2",   "enabled": false}
+{"feature": "legacy_promo_banner", "enabled": true}
+{"feature": "dark_mode_beta",      "enabled": false}
 MOCK
 }
 
-# ── Main audit ────────────────────────────────────────────────────────────────
+# â”€â”€ Main audit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 main() {
   banner
 
@@ -169,16 +169,16 @@ main() {
 
   check_deps
 
-  log "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-  log "${BOLD}Step 1: Measuring RAW output (naive — what most agents do)${RESET}"
-  log "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+  log "${BLUE}â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”${RESET}"
+  log "${BOLD}Step 1: Measuring RAW output (naive â€” what most agents do)${RESET}"
+  log "${BLUE}â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”${RESET}"
   log "Command: flagsmith flag list --json"
   log ""
 
   if flagsmith flag list --json &>/dev/null 2>&1; then
     RAW_OUTPUT=$(flagsmith flag list --json 2>&1)
   else
-    log "${ORANGE}⚠  CLI offline / no credentials — using mock data${RESET}"
+    log "${ORANGE}âš   CLI offline / no credentials â€” using mock data${RESET}"
     RAW_OUTPUT=$(generate_mock_raw)
   fi
 
@@ -189,21 +189,21 @@ main() {
   echo "$RAW_OUTPUT" | head -20 | tee -a "$LOG_FILE"
   log "... (truncated for display)"
   log ""
-  log "${RED}  → Tokens consumed : ${RAW_TOKENS}${RESET}"
-  log "${RED}  → Characters      : ${RAW_CHARS}${RESET}"
+  log "${RED}  â†’ Tokens consumed : ${RAW_TOKENS}${RESET}"
+  log "${RED}  â†’ Characters      : ${RAW_CHARS}${RESET}"
 
   log ""
-  log "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-  log "${BOLD}Step 2: Measuring FILTERED output (skill — token-optimised)${RESET}"
-  log "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-  log "Command: flagsmith flag list --json --jq '.[] | {name, enabled}'"
+  log "${BLUE}â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”${RESET}"
+  log "${BOLD}Step 2: Measuring FILTERED output (skill â€” token-optimised)${RESET}"
+  log "${BLUE}â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”${RESET}"
+  log "Command: flagsmith flag list --json --jq '.[] | {feature, enabled}'"
   log ""
 
-  if flagsmith flag list --json --jq '.[] | {name, enabled}' &>/dev/null 2>&1; then
-    FILTERED_OUTPUT=$(flagsmith flag list --json --jq '.[] | {name, enabled}' 2>&1)
+  if flagsmith flag list --json --jq '.[] | {feature, enabled}' &>/dev/null 2>&1; then
+    FILTERED_OUTPUT=$(flagsmith flag list --json --jq '.[] | {feature, enabled}' 2>&1)
   else
     # Simulate what jq would produce from the mock raw data
-    FILTERED_OUTPUT=$(echo "$RAW_OUTPUT" | jq -c '.[] | {name, enabled}' 2>/dev/null || generate_mock_filtered)
+    FILTERED_OUTPUT=$(echo "$RAW_OUTPUT" | jq -c '.[] | {feature, enabled}' 2>/dev/null || generate_mock_filtered)
   fi
 
   FILTERED_TOKENS=$(count_tokens "$FILTERED_OUTPUT")
@@ -212,10 +212,10 @@ main() {
   log "${GREEN}Filtered Output:${RESET}"
   echo "$FILTERED_OUTPUT" | tee -a "$LOG_FILE"
   log ""
-  log "${GREEN}  → Tokens consumed : ${FILTERED_TOKENS}${RESET}"
-  log "${GREEN}  → Characters      : ${FILTERED_CHARS}${RESET}"
+  log "${GREEN}  â†’ Tokens consumed : ${FILTERED_TOKENS}${RESET}"
+  log "${GREEN}  â†’ Characters      : ${FILTERED_CHARS}${RESET}"
 
-  # ── Calculate savings ──────────────────────────────────────────────────────
+  # â”€â”€ Calculate savings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if [ "$RAW_TOKENS" -gt 0 ]; then
     SAVED_TOKENS=$(( RAW_TOKENS - FILTERED_TOKENS ))
     REDUCTION_PCT=$(echo "scale=1; ($SAVED_TOKENS * 100) / $RAW_TOKENS" | bc 2>/dev/null || \
@@ -226,34 +226,34 @@ main() {
   fi
 
   log ""
-  log "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+  log "${BLUE}â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”${RESET}"
   log "${BOLD}Token Efficiency Summary${RESET}"
-  log "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+  log "${BLUE}â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”${RESET}"
   log ""
-  log "┌──────────────────────────────┬────────────┬─────────────┐"
-  log "│ Command                      │   Tokens   │  Characters │"
-  log "├──────────────────────────────┼────────────┼─────────────┤"
-  log "│ flag list --json (raw)       │ $(printf '%10s' $RAW_TOKENS) │ $(printf '%11s' $RAW_CHARS) │"
-  log "│ flag list --json --jq (skill)│ $(printf '%10s' $FILTERED_TOKENS) │ $(printf '%11s' $FILTERED_CHARS) │"
-  log "├──────────────────────────────┼────────────┼─────────────┤"
-  log "│ ${GREEN}SAVINGS${RESET}                      │ $(printf '%10s' $SAVED_TOKENS) │             │"
-  log "│ ${GREEN}REDUCTION${RESET}                    │ $(printf '%9s%%' $REDUCTION_PCT) │             │"
-  log "└──────────────────────────────┴────────────┴─────────────┘"
+  log "â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”"
+  log "â”‚ Command                      â”‚   Tokens   â”‚  Characters â”‚"
+  log "â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤"
+  log "â”‚ flag list --json (raw)       â”‚ $(printf '%10s' $RAW_TOKENS) â”‚ $(printf '%11s' $RAW_CHARS) â”‚"
+  log "â”‚ flag list --json --jq (skill)â”‚ $(printf '%10s' $FILTERED_TOKENS) â”‚ $(printf '%11s' $FILTERED_CHARS) â”‚"
+  log "â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤"
+  log "â”‚ ${GREEN}SAVINGS${RESET}                      â”‚ $(printf '%10s' $SAVED_TOKENS) â”‚             â”‚"
+  log "â”‚ ${GREEN}REDUCTION${RESET}                    â”‚ $(printf '%9s%%' $REDUCTION_PCT) â”‚             â”‚"
+  log "â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜"
   log ""
 
   if python3 -c "
 val = float('${REDUCTION_PCT}'.replace('%','').replace('N/A','0') or 0)
 exit(0 if val >= 90 else 1)
 " 2>/dev/null; then
-    log "${GREEN}✅ PASS: >90% token reduction achieved — skill contract met.${RESET}"
+    log "${GREEN}âœ… PASS: >90% token reduction achieved â€” skill contract met.${RESET}"
   else
-    log "${ORANGE}⚠  Token reduction below 90%. Review jq filter specificity.${RESET}"
+    log "${ORANGE}âš   Token reduction below 90%. Review jq filter specificity.${RESET}"
   fi
 
   log ""
   log "Full audit saved to: ${LOG_FILE}"
 
-  # ── Write machine-readable JSON summary ───────────────────────────────────
+  # â”€â”€ Write machine-readable JSON summary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   SUMMARY_JSON="${LOG_FILE%.log}.json"
   cat > "$SUMMARY_JSON" <<JSON
 {
@@ -265,7 +265,7 @@ exit(0 if val >= 90 else 1)
     "chars": ${RAW_CHARS}
   },
   "filtered": {
-    "command": "flagsmith flag list --json --jq '.[] | {name, enabled}'",
+    "command": "flagsmith flag list --json --jq '.[] | {feature, enabled}'",
     "tokens": ${FILTERED_TOKENS},
     "chars": ${FILTERED_CHARS}
   },
