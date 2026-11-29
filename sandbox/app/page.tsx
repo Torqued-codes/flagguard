@@ -274,11 +274,11 @@ export default function HomePage() {
 
             <div className="border-t border-dazzling-blue/20 pt-4 font-mono text-xs tabular-nums">
               <div className="text-white/45">
-                $ flagsmith flag get smart_checkout_v2 --json --jq &apos;{'{name, enabled}'}&apos;
+                $ flagsmith flag get smart_checkout_v2 --json --jq &apos;{'{feature, enabled}'}&apos;
               </div>
               <div className="mt-1 text-white/85">
                 {'-> '}
-                {`{"name":"smart_checkout_v2","enabled":${flags.smart_checkout_v2}}`}
+                {`{"feature":"smart_checkout_v2","enabled":${flags.smart_checkout_v2}}`}
               </div>
             </div>
           </article>
@@ -361,11 +361,11 @@ export default function HomePage() {
 
             <div className="border-t border-dazzling-blue/20 pt-4 font-mono text-xs tabular-nums">
               <div className="text-white/45">
-                $ flagsmith flag get legacy_promo_banner --json --jq &apos;{'{name, enabled}'}&apos;
+                $ flagsmith flag get legacy_promo_banner --json --jq &apos;{'{feature, enabled}'}&apos;
               </div>
               <div className={`mt-1 ${errorState ? 'text-tangerine' : 'text-white/85'}`}>
                 {'-> '}
-                {`{"name":"legacy_promo_banner","enabled":${flags.legacy_promo_banner}}`}
+                {`{"feature":"legacy_promo_banner","enabled":${flags.legacy_promo_banner}}`}
               </div>
             </div>
           </article>
@@ -419,7 +419,7 @@ export default function HomePage() {
                 />
               </div>
               <div className="mt-2 font-mono text-[11px] text-white/45">
-                $ flagsmith flag list --json --jq &apos;.[] | {'{name, enabled}'}&apos;
+                $ flagsmith flag list --json --jq &apos;.[] | {'{feature, enabled}'}&apos;
               </div>
             </div>
           </div>
