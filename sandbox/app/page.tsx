@@ -145,28 +145,11 @@ export default function HomePage() {
           {/* Left: FlagGuard Brand Lockup */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2CBEF1]/50 bg-gradient-to-br from-[#014BBE] to-[#2CBEF1]/30 shadow-[0_0_16px_rgba(44,190,241,0.25)]">
-                <svg
-                  className="h-4 w-4 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 3l7 4v5c0 4.5-3 8.3-7 9-4-.7-7-4.5-7-9V7l7-4z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9.5 12l1.75 1.75L14.75 10"
-                  />
-                </svg>
-              </div>
+              <img
+                src="/flag.png"
+                alt="FlagGuard Logo"
+                className="h-8 w-8 rounded-lg object-cover border border-[#2CBEF1]/50 shadow-[0_0_12px_rgba(44,190,241,0.25)]"
+              />
               <span className="font-display text-lg font-bold tracking-tight text-white">
                 FlagGuard
               </span>

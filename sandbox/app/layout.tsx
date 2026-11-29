@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   title: 'FlagGuard — Zero-Redeploy Release Control',
   description:
     'Deterministic flag rollouts and instant kill-switches with 97% lower LLM context overhead.',
+  icons: { icon: '/flag.png' },
 }
 
 export default function RootLayout({
