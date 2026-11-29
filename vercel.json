@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "cd sandbox && npm install",
+  "buildCommand": "cd sandbox && npm run build",
+  "outputDirectory": "sandbox/.next"
+}
+
