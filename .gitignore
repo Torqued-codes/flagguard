@@ -25,3 +25,5 @@ Thumbs.db
 # Token audit output
 token-audit-*.log
 token-audit-*.json
+
+.vercel

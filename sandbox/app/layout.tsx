@@ -36,7 +36,7 @@ export default function RootLayout({
       lang="en"
       className={`dark ${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-black-beauty font-sans antialiased selection:bg-dazzling-blue selection:text-white">
+      <body className="bg-black-beauty font-sans antialiased overflow-x-hidden selection:bg-dazzling-blue selection:text-white">
         {children}
       </body>
     </html>
