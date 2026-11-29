@@ -118,7 +118,6 @@ export default function HomePage() {
     <div className="relative min-h-screen bg-black-beauty text-[#E6E8EF]">
       {/* Visible 40x40 architectural square grid + Dazzling Blue atmosphere */}
       <div className="architectural-grid" />
-      <div className="blue-atmosphere" />
 
       {/* Asymmetric Top Status Bar */}
       <div className="relative z-10 border-b border-dazzling-blue/35 bg-panel/85 backdrop-blur-md">
